@@ -1,0 +1,30 @@
+.bg-primary {
+    background-color: var(--smarttrack-primary) !important;
+    border-color: var(--smarttrack-primary) !important;
+  }
+  
+  .btn-primary {
+    background-color: var(--smarttrack-primary) !important;
+    border-color: var(--smarttrack-primary) !important;
+  }
+  
+  .btn-primary:hover {
+    background-color: var(--smarttrack-dark-hover) !important;
+    border-color: var(--smarttrack-dark-hover) !important;
+  }
+  
+  .bg-smarttrack {
+    background-color: var(--smarttrack-dark) !important;
+  }
+  
+  .btn-smarttrack {
+    background-color: var(--smarttrack-dark) !important;
+    border-color: var(--smarttrack-dark) !important;
+    color: #fff !important;
+  }
+  
+  .btn-smarttrack:hover {
+    background-color: var(--smarttrack-dark-hover) !important;
+    border-color: var(--smarttrack-dark-hover) !important;
+    color: #fff !important;
+  }

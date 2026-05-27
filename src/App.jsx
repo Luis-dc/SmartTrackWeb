@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import LoginPage from './pages/LoginPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 import ChatPage from './pages/ChatPage'
 import GestionesPage from './pages/GestionesPage'
 import ImportPage from './pages/ImportPage'
@@ -14,6 +16,7 @@ function App() {
   const [user, setUser] = useState(getUser())
   const [activeView, setActiveView] = useState('chat')
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
+  const [publicPath, setPublicPath] = useState(window.location.pathname)
 
   useEffect(() => {
     function handleResize() {
@@ -25,24 +28,43 @@ function App() {
   }, [])
 
   useEffect(() => {
+    function handlePopState() {
+      setPublicPath(window.location.pathname)
+    }
+
+    window.addEventListener('popstate', handlePopState)
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState)
+    }
+  }, [])
+
+  useEffect(() => {
     function handleAuthLogout() {
       clearAuth()
       setUser(null)
       setAuthenticated(false)
       setActiveView('chat')
+      navigatePublic('/')
     }
-  
+
     window.addEventListener('auth:logout', handleAuthLogout)
-  
+
     return () => {
       window.removeEventListener('auth:logout', handleAuthLogout)
     }
   }, [])
 
+  function navigatePublic(path) {
+    window.history.pushState({}, '', path)
+    setPublicPath(path)
+  }
+
   function handleLoginSuccess(loggedUser) {
     setUser(loggedUser)
     setAuthenticated(true)
     setActiveView('chat')
+    navigatePublic('/')
   }
 
   function handleLogout() {
@@ -50,6 +72,7 @@ function App() {
     setUser(null)
     setAuthenticated(false)
     setActiveView('chat')
+    navigatePublic('/')
   }
 
   const menuItems = useMemo(() => {
@@ -81,7 +104,7 @@ function App() {
         return 'Importaciones'
       case 'tendencias':
         return 'Tendencias'
-        case 'usuarios':
+      case 'usuarios':
         return 'Usuarios'
       case 'chat':
       default:
@@ -115,8 +138,29 @@ function App() {
     }
   }
 
+  if (publicPath === '/forgot-password') {
+    return (
+      <ForgotPasswordPage
+        onBackToLogin={() => navigatePublic('/')}
+      />
+    )
+  }
+
+  if (publicPath === '/reset-password') {
+    return (
+      <ResetPasswordPage
+        onBackToLogin={() => navigatePublic('/')}
+      />
+    )
+  }
+
   if (!authenticated || !user) {
-    return <LoginPage onLoginSuccess={handleLoginSuccess} />
+    return (
+      <LoginPage
+        onLoginSuccess={handleLoginSuccess}
+        onForgotPassword={() => navigatePublic('/forgot-password')}
+      />
+    )
   }
 
   if (user.role === 'ER' && activeView === 'chat' && isMobile) {

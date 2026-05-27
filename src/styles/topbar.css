@@ -1,0 +1,191 @@
+.topbar {
+    min-height: 92px;
+    background: linear-gradient(180deg, #102b46 0%, #0f2940 100%);
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 20px;
+  }
+  
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  
+  .topbar-brand-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+  
+  .topbar-brand-title {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  
+  .topbar-brand-subtitle {
+    margin-top: 6px;
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  
+  .topbar-user-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 10px 14px;
+    min-width: 170px;
+    backdrop-filter: blur(4px);
+  }
+  
+  .topbar-user-name {
+    font-weight: 700;
+    font-size: 0.98rem;
+    line-height: 1.2;
+  }
+  
+  .topbar-user-meta {
+    margin-top: 4px;
+    font-size: 0.86rem;
+    color: rgba(255, 255, 255, 0.76);
+  }
+  
+  .topbar-logout-btn {
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.04);
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 14px;
+    font-weight: 600;
+    transition: 0.2s ease;
+  }
+  
+  .topbar-logout-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  
+  .topbar-menu-btn {
+    display: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  
+  .topbar-menu-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  
+  /* Dropdown usuario */
+  
+  .topbar-user-dropdown {
+    position: relative;
+  }
+  
+  .topbar-user-toggle {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  
+  .topbar-user-toggle:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+  
+  .topbar-user-menu {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    background: #102b46;
+    border-radius: 12px;
+    padding: 12px;
+    min-width: 180px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    z-index: 2000;
+  }
+  
+  .topbar-user-info {
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+    opacity: 0.8;
+  }
+  
+  /* =========================
+     RESPONSIVE TOPBAR
+  ========================= */
+  
+  @media (max-width: 992px) {
+    .topbar {
+      min-height: auto;
+      padding: 16px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+  
+    .topbar-left {
+      min-width: 0;
+      flex: 1;
+    }
+  
+    .topbar-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+  
+    .topbar-brand-title {
+      font-size: 1.2rem;
+    }
+  
+    .topbar-brand-subtitle {
+      font-size: 0.7rem;
+    }
+  
+    .topbar-actions {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 10px;
+      margin-top: 12px;
+    }
+  
+    .topbar-user-card {
+      width: 100%;
+      min-width: 100%;
+    }
+  
+    .topbar-logout-btn {
+      width: 100%;
+    }
+  }

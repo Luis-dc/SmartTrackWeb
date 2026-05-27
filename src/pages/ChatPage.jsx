@@ -5,7 +5,13 @@ import { sendBotMessage } from '../services/botApi'
 import { getOrCreateSession, resetSession } from '../utils/session'
 import { clearAuth } from '../utils/auth'
 
-function ChatPage({ user, onLogout, embedded = false, hideLogoutButton = false, hideUserMeta = false}) {
+function ChatPage({
+  user,
+  onLogout,
+  embedded = false,
+  hideLogoutButton = false,
+  hideUserMeta = false
+}) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
@@ -88,7 +94,7 @@ function ChatPage({ user, onLogout, embedded = false, hideLogoutButton = false, 
       setSuggested(data.suggested || [])
     } catch (error) {
       if (error.code === 'SESSION_EXPIRED') return
-    
+
       setMessages([
         {
           id: `bot-error-${Date.now()}`,
@@ -122,162 +128,83 @@ function ChatPage({ user, onLogout, embedded = false, hideLogoutButton = false, 
     handleSend()
   }
 
-  if (embedded) {
-    return (
-      <div className="p-4">
-        <div className="card border-0 shadow-lg rounded-0 overflow-hidden">
-          <div className="card-header bg-smarttrack text-white p-4 border-0">
-            <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-              <div>
-                <h2 className="h4 mb-1">SmartTrack Bot</h2>
-                <p className="mb-0 opacity-75">
-                  Canal web de consulta inicial
-                </p>
-              </div>
-
-              <div className="d-flex gap-2">
-                <button
-                  type="button"
-                  className="btn btn-light fw-semibold"
-                  onClick={handleResetConversation}
-                >
-                  Nueva conversación
-                </button>
-
-                {!hideLogoutButton && (
-                  <button
-                    type="button"
-                    className="btn btn-outline-light fw-semibold"
-                    onClick={handleLogout}
-                  >
-                    Cerrar sesión
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="card-body p-0">
-            <ChatWindow messages={messages} />
-          </div>
-
-          <div className="border-top p-3 bg-white">
-            <div className="mb-3">
-              <QuickActions
-                actions={suggested}
-                onSelect={handleSend}
-                disabled={loading}
-              />
-            </div>
-
-            <form onSubmit={handleSubmit}>
-              <div className="input-group">
-                <input
-                  type="text"
-                  className="form-control form-control-lg"
-                  placeholder="Escribe un mensaje..."
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  disabled={loading}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary px-4"
-                  disabled={loading}
-                >
-                  {loading ? 'Enviando...' : 'Enviar'}
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div className="card-footer bg-white text-muted small d-flex flex-column flex-md-row justify-content-between gap-2">
-            <span>Canal: WEB</span>
-            <span>Sesión: {session.conversationId}</span>
-          </div>
-        </div>
-      </div>
-    )
-  }
+  const showLogoutButton = !hideLogoutButton
 
   return (
-    <div className="app-bg">
-          <div className="col-12 col-lg-10 col-xl-9">
-            <div className="card border-0 shadow-lg rounded-4 overflow-hidden">
-              <div className="card-header bg-smarttrack text-white p-4 border-0">
-                <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-                  <div>
-                    <h1 className="h3 mb-1">SmartTrack Bot</h1>
-                    <p className="mb-0 opacity-75">
-                      Canal web de consulta inicial
-                    </p>
-                    {!hideUserMeta && (
-                      <small className="d-block mt-2">
-                        {user.name} · {user.role}
-                      </small>
-                    )}
-                  </div>
-
-                  <div className="d-flex gap-2">
-                    <button
-                      type="button"
-                      className="btn btn-light fw-semibold"
-                      onClick={handleResetConversation}
-                    >
-                      Nueva conversación
-                    </button>
-
-                    <button
-                      type="button"
-                      className="btn btn-outline-light fw-semibold"
-                      onClick={handleLogout}
-                    >
-                      Cerrar sesión
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="card-body p-0">
-                <ChatWindow messages={messages} />
-              </div>
-
-              <div className="border-top p-3 bg-white">
-                <div className="mb-3">
-                  <QuickActions
-                    actions={suggested}
-                    onSelect={handleSend}
-                    disabled={loading}
-                  />
-                </div>
-
-                <form onSubmit={handleSubmit}>
-                  <div className="input-group">
-                    <input
-                      type="text"
-                      className="form-control form-control-lg"
-                      placeholder="Escribe un mensaje..."
-                      value={input}
-                      onChange={(e) => setInput(e.target.value)}
-                      disabled={loading}
-                    />
-                    <button
-                      type="submit"
-                      className="btn btn-primary px-4"
-                      disabled={loading}
-                    >
-                      {loading ? 'Enviando...' : 'Enviar'}
-                    </button>
-                  </div>
-                </form>
-              </div>
-
-              <div className="card-footer bg-white text-muted small d-flex flex-column flex-md-row justify-content-between gap-2">
-                <span>Canal: WEB</span>
-                <span>Sesión: {session.conversationId}</span>
-              </div>
+    <div className={`smart-chat-page ${embedded ? 'smart-chat-embedded' : 'smart-chat-standalone'}`}>
+      <section className="smart-chat-shell">
+        <header className="smart-chat-header">
+          <div className="smart-chat-header-top">
+            <div className="smart-chat-title-block">
+              <h1>SmartTrack Bot</h1>
+              <p>Canal web de consulta inicial</p>
             </div>
-      </div>
+
+            {!hideUserMeta && (
+              <div className="smart-chat-user">
+                <span>{user.name}</span>
+                <strong>{user.role}</strong>
+              </div>
+            )}
+          </div>
+
+          <div className="smart-chat-header-actions">
+            <button
+              type="button"
+              className="smart-chat-btn smart-chat-btn-light"
+              onClick={handleResetConversation}
+            >
+              Nueva conversación
+            </button>
+
+            {showLogoutButton && (
+              <button
+                type="button"
+                className="smart-chat-btn smart-chat-btn-outline"
+                onClick={handleLogout}
+              >
+                Cerrar sesión
+              </button>
+            )}
+          </div>
+        </header>
+
+        <main className="smart-chat-body">
+          <ChatWindow messages={messages} />
+        </main>
+
+        <footer className="smart-chat-composer">
+          <QuickActions
+            actions={suggested}
+            onSelect={handleSend}
+            disabled={loading}
+          />
+
+          <form onSubmit={handleSubmit} className="smart-chat-form">
+            <input
+              type="text"
+              className="smart-chat-input"
+              placeholder="Escribe un mensaje..."
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={loading}
+            />
+
+            <button
+              type="submit"
+              className="smart-chat-send"
+              disabled={loading}
+            >
+              {loading ? '...' : 'Enviar'}
+            </button>
+          </form>
+        </footer>
+
+        <div className="smart-chat-footer-meta">
+          <span>Canal: WEB</span>
+          <span>Sesión: {session.conversationId}</span>
+        </div>
+      </section>
     </div>
   )
 }

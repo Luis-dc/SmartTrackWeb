@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { loginRequest } from '../services/authApi'
 import { saveAuth } from '../utils/auth'
 
-function LoginPage({ onLoginSuccess }) {
+function LoginPage({ onLoginSuccess, onForgotPassword }) {
   const [form, setForm] = useState({
     email: '',
     password: ''
@@ -67,7 +67,7 @@ function LoginPage({ onLoginSuccess }) {
                     />
                   </div>
 
-                  <div className="mb-3">
+                  <div className="mb-2">
                     <label className="form-label">Contraseña</label>
                     <input
                       type="password"
@@ -78,6 +78,17 @@ function LoginPage({ onLoginSuccess }) {
                       placeholder="••••••••"
                       disabled={loading}
                     />
+                  </div>
+
+                  <div className="text-end mb-3">
+                    <button
+                      type="button"
+                      className="btn btn-link p-0 text-decoration-none"
+                      onClick={onForgotPassword}
+                      disabled={loading}
+                    >
+                      ¿Olvidaste tu contraseña?
+                    </button>
                   </div>
 
                   {error && (

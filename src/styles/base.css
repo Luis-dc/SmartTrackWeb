@@ -1,0 +1,25 @@
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #eef2f7;
+  }
+  
+  .app-shell-main {
+    min-height: 100vh;
+    background: #eef2f7;
+  }
+  
+  .app-bg {
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    background-color: #f5f6f8;
+  }
+  
+  .mobile-only {
+    display: none;
+  }
+  
+  .desktop-only {
+    display: flex;
+  }
