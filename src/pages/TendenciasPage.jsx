@@ -1,75 +1,167 @@
 import { useEffect, useState } from 'react'
-import TrendComparisonCards from '../components/analytics/TrendComparisonCards'
+
 import TrendSeriesChart from '../components/analytics/TrendSeriesChart'
-import { getEpinTrendComparison, getEpinTrends } from '../services/analyticsApi'
+import TrendMovementsChart from '../components/analytics/TrendMovementsChart'
+
+import {
+  getEpinTrends
+} from '../services/analyticsApi'
+
 
 function TendenciasPage() {
-  const [series, setSeries] = useState([])
-  const [comparison, setComparison] = useState(null)
+  const [series, setSeries] =
+    useState([])
 
-  const [loadingSeries, setLoadingSeries] = useState(false)
-  const [loadingComparison, setLoadingComparison] = useState(false)
+  const [period, setPeriod] =
+    useState('12')
 
-  const [error, setError] = useState('')
+  const [loading, setLoading] =
+    useState(false)
 
-  async function loadSeries() {
-    setLoadingSeries(true)
+  const [error, setError] =
+    useState('')
 
-    try {
-      const data = await getEpinTrends(12)
-      setSeries(data.items || [])
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoadingSeries(false)
-    }
-  }
-
-  async function loadComparison() {
-    setLoadingComparison(true)
-
-    try {
-      const data = await getEpinTrendComparison()
-      setComparison(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoadingComparison(false)
-    }
-  }
 
   useEffect(() => {
-    setError('')
+    async function loadTrends() {
+      setLoading(true)
+      setError('')
 
-    async function init() {
-      await Promise.all([loadSeries(), loadComparison()])
+      try {
+        const data =
+          await getEpinTrends(period)
+
+        setSeries(
+          data.items || []
+        )
+      } catch (err) {
+        setError(err.message)
+        setSeries([])
+      } finally {
+        setLoading(false)
+      }
     }
 
-    init()
-  }, [])
+    loadTrends()
+  }, [period])
+
 
   return (
     <div className="container py-4">
-      <div className="mb-4">
-        <h2 className="mb-1">Tendencias</h2>
-        <p className="text-muted mb-0">
-          Evolución de activos y bloqueados por cortes disponibles
-        </p>
+
+      {/* ENCABEZADO */}
+
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+
+        <div>
+          <h2 className="mb-1">
+            Tendencias
+          </h2>
+
+          <p className="text-muted mb-0">
+            Evolución histórica de los movimientos EPIN
+          </p>
+        </div>
+
+
+        {/* FILTRO DE PERÍODO */}
+
+        <div>
+          <div className="text-muted small mb-2">
+            Período
+          </div>
+
+          <div
+            className="btn-group"
+            role="group"
+            aria-label="Período de tendencias"
+          >
+
+            <button
+              type="button"
+              className={`btn ${
+                period === '6'
+                  ? 'btn-primary'
+                  : 'btn-outline-primary'
+              }`}
+              onClick={() =>
+                setPeriod('6')
+              }
+              disabled={loading}
+            >
+              Últimos 6 cortes
+            </button>
+
+
+            <button
+              type="button"
+              className={`btn ${
+                period === '12'
+                  ? 'btn-primary'
+                  : 'btn-outline-primary'
+              }`}
+              onClick={() =>
+                setPeriod('12')
+              }
+              disabled={loading}
+            >
+              Últimos 12 cortes
+            </button>
+
+
+            <button
+              type="button"
+              className={`btn ${
+                period === 'all'
+                  ? 'btn-primary'
+                  : 'btn-outline-primary'
+              }`}
+              onClick={() =>
+                setPeriod('all')
+              }
+              disabled={loading}
+            >
+              Todos
+            </button>
+
+          </div>
+        </div>
+
       </div>
 
+
+      {/* ERROR */}
+
       {error && (
-        <div className="alert alert-danger" role="alert">
+        <div
+          className="alert alert-danger"
+          role="alert"
+        >
           {error}
         </div>
       )}
 
-      <div className="mb-4">
-        <TrendComparisonCards data={comparison} loading={loadingComparison} />
+
+      {/* EVOLUCIÓN ACTIVOS */}
+
+      <TrendSeriesChart
+        items={series}
+        loading={loading}
+      />
+
+
+      {/* MOVIMIENTOS */}
+
+      <div className="mt-4">
+        <TrendMovementsChart
+          items={series}
+          loading={loading}
+        />
       </div>
 
-      <TrendSeriesChart items={series} loading={loadingSeries} />
     </div>
   )
 }
+
 
 export default TendenciasPage

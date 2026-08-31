@@ -12,6 +12,11 @@ function MainLayout({
   children
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+
+  const handleToggleCollapse = () => {
+    setSidebarCollapsed((prev) => !prev)
+  }
 
   const handleToggleSidebar = () => {
     setSidebarOpen((prev) => !prev)
@@ -35,13 +40,15 @@ function MainLayout({
       />
 
       <div className="main-layout">
-        <Sidebar
-          menuItems={menuItems}
-          activeView={activeView}
-          onChangeView={handleChangeView}
-          isOpen={sidebarOpen}
-          onClose={handleCloseSidebar}
-        />
+      <Sidebar
+        menuItems={menuItems}
+        activeView={activeView}
+        onChangeView={handleChangeView}
+        isOpen={sidebarOpen}
+        onClose={handleCloseSidebar}
+        isCollapsed={sidebarCollapsed}
+        onToggleCollapse={handleToggleCollapse}
+      />
 
         {sidebarOpen && (
           <div

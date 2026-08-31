@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { loginRequest } from '../services/authApi'
 import { saveAuth } from '../utils/auth'
+import {
+  User,
+  LockKeyhole,
+  Eye,
+  EyeOff
+} from 'lucide-react'
 
 function LoginPage({ onLoginSuccess, onForgotPassword }) {
   const [form, setForm] = useState({
@@ -9,6 +15,7 @@ function LoginPage({ onLoginSuccess, onForgotPassword }) {
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
 
   function handleChange(e) {
     const { name, value } = e.target
@@ -42,74 +49,131 @@ function LoginPage({ onLoginSuccess, onForgotPassword }) {
   }
 
   return (
-    <div className="app-bg">
-      <div className="container py-5">
-        <div className="row justify-content-center align-items-center min-vh-100">
-          <div className="col-12 col-md-6 col-lg-5 col-xl-4">
-            <div className="card border-0 shadow-lg rounded-4">
-              <div className="card-body p-4 p-md-5">
-                <div className="text-center mb-4">
-                  <h1 className="h3 mb-2">SmartTrack</h1>
-                  <p className="text-muted mb-0">Iniciar sesión</p>
-                </div>
-
-                <form onSubmit={handleSubmit}>
-                  <div className="mb-3">
-                    <label className="form-label">Correo</label>
-                    <input
-                      type="email"
-                      name="email"
-                      className="form-control form-control-lg"
-                      value={form.email}
-                      onChange={handleChange}
-                      placeholder="correo@ejemplo.com"
-                      disabled={loading}
-                    />
-                  </div>
-
-                  <div className="mb-2">
-                    <label className="form-label">Contraseña</label>
-                    <input
-                      type="password"
-                      name="password"
-                      className="form-control form-control-lg"
-                      value={form.password}
-                      onChange={handleChange}
-                      placeholder="••••••••"
-                      disabled={loading}
-                    />
-                  </div>
-
-                  <div className="text-end mb-3">
-                    <button
-                      type="button"
-                      className="btn btn-link p-0 text-decoration-none"
-                      onClick={onForgotPassword}
-                      disabled={loading}
-                    >
-                      ¿Olvidaste tu contraseña?
-                    </button>
-                  </div>
-
-                  {error && (
-                    <div className="alert alert-danger py-2" role="alert">
-                      {error}
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="btn btn-primary w-100 btn-lg mt-2"
-                    disabled={loading}
-                  >
-                    {loading ? 'Ingresando...' : 'Ingresar'}
-                  </button>
-                </form>
+    <div className="login-page">
+      <div className="login-background-shape login-shape-one"></div>
+      <div className="login-background-shape login-shape-two"></div>
+      <div className="login-background-shape login-shape-three"></div>
+      <div className="login-background-shape login-shape-four"></div>
+      <div className="login-background-shape login-shape-five"></div>
+  
+      <main className="login-container">
+        <section className="login-card">
+          <div className="login-brand">
+            <div className="login-brand-icon">
+              <img src="/icnST.png" alt="SmartTrack" />
+            </div>
+  
+            <h1 className="login-brand-title">
+              Smart<span>Track</span>
+            </h1>
+  
+            <p className="login-subtitle">
+              Iniciar sesión
+            </p>
+          </div>
+  
+          <form onSubmit={handleSubmit} className="login-form">
+            <div className="login-field">
+              <label htmlFor="login-email">
+                Correo
+              </label>
+  
+              <div className="login-input-wrapper">
+                <User
+                  size={20}
+                  strokeWidth={1.8}
+                  className="login-input-icon"
+                />
+  
+                <input
+                  id="login-email"
+                  type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder="correo@ejemplo.com"
+                  disabled={loading}
+                  autoComplete="email"
+                />
               </div>
             </div>
-          </div>
-        </div>
-      </div>
+  
+            <div className="login-field">
+              <label htmlFor="login-password">
+                Contraseña
+              </label>
+  
+              <div className="login-input-wrapper">
+                <LockKeyhole
+                  size={20}
+                  strokeWidth={1.8}
+                  className="login-input-icon"
+                />
+  
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  value={form.password}
+                  onChange={handleChange}
+                  placeholder="••••••••"
+                  disabled={loading}
+                  autoComplete="current-password"
+                />
+  
+                <button
+                  type="button"
+                  className="login-password-toggle"
+                  onClick={() =>
+                    setShowPassword((prev) => !prev)
+                  }
+                  disabled={loading}
+                  aria-label={
+                    showPassword
+                      ? 'Ocultar contraseña'
+                      : 'Mostrar contraseña'
+                  }
+                >
+                  {showPassword ? (
+                    <EyeOff size={20} strokeWidth={1.8} />
+                  ) : (
+                    <Eye size={20} strokeWidth={1.8} />
+                  )}
+                </button>
+              </div>
+            </div>
+  
+            <div className="login-forgot">
+              <button
+                type="button"
+                onClick={onForgotPassword}
+                disabled={loading}
+              >
+                ¿Olvidaste tu contraseña?
+              </button>
+            </div>
+  
+            {error && (
+              <div
+                className="login-error"
+                role="alert"
+              >
+                {error}
+              </div>
+            )}
+  
+            <button
+              type="submit"
+              className="login-submit"
+              disabled={loading}
+            >
+              {loading
+                ? 'Ingresando...'
+                : 'Ingresar'}
+            </button>
+          </form>
+        </section>
+      </main>
     </div>
   )
 }

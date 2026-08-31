@@ -1,152 +1,435 @@
 import { useEffect, useState } from 'react'
+
 import EpinSummaryCards from '../components/analytics/EpinSummaryCards'
-import SegmentTable from '../components/analytics/SegmentTable'
+import EpinEventTable from '../components/analytics/EpinEventTable'
+
 import {
-  downloadEpinSegments,
-  getEpinRecency,
-  getEpinSegments,
-  getEpinSummary
+  downloadEpinEvents,
+  getEpinAnalysisSummary,
+  getEpinCuts,
+  getEpinEvents
 } from '../services/analyticsApi'
 
+
+function formatCutDate(value) {
+  if (!value) return 'N/D'
+
+  const [year, month, day] =
+    String(value).slice(0, 10).split('-')
+
+  return `${day}/${month}/${year}`
+}
+
+
 function AnalisisEpinPage() {
-  const [summary, setSummary] = useState(null)
-  const [recency, setRecency] = useState([])
-  const [segments, setSegments] = useState([])
-  const [groupBy, setGroupBy] = useState('departamento')
+  const [cuts, setCuts] = useState([])
+  const [selectedBatchId, setSelectedBatchId] =
+    useState('')
 
-  const [loadingSummary, setLoadingSummary] = useState(false)
-  const [loadingRecency, setLoadingRecency] = useState(false)
-  const [loadingSegments, setLoadingSegments] = useState(false)
+  const [summary, setSummary] =
+    useState(null)
 
-  const [error, setError] = useState('')
+  const [activeEventType, setActiveEventType] =
+    useState('BLOQUEADO')
 
-  async function loadSummary() {
-    setLoadingSummary(true)
+  const [eventItems, setEventItems] =
+    useState([])
 
-    try {
-      const data = await getEpinSummary()
-      setSummary(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoadingSummary(false)
-    }
-  }
+  const [eventTotal, setEventTotal] =
+    useState(0)
 
-  async function loadRecency() {
-    setLoadingRecency(true)
+  const [loadingCuts, setLoadingCuts] =
+    useState(false)
 
-    try {
-      const data = await getEpinRecency()
-      setRecency(data.buckets || [])
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoadingRecency(false)
-    }
-  }
+  const [loadingSummary, setLoadingSummary] =
+    useState(false)
 
-  async function loadSegments(selectedGroupBy = groupBy) {
-    setLoadingSegments(true)
+  const [loadingEvents, setLoadingEvents] =
+    useState(false)
 
-    try {
-      const data = await getEpinSegments(selectedGroupBy)
-      setSegments(data.items || [])
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoadingSegments(false)
-    }
-  }
+  const [downloading, setDownloading] =
+    useState(false)
 
-  async function handleDownloadSegments() {
-    try {
-      await downloadEpinSegments(groupBy)
-    } catch (err) {
-      setError(err.message)
-    }
-  }
+  const [error, setError] =
+    useState('')
+
+
+  // =========================================
+  // CARGAR CORTES DISPONIBLES
+  // =========================================
 
   useEffect(() => {
-    setError('')
+    async function loadCuts() {
+      setLoadingCuts(true)
+      setError('')
 
-    async function init() {
-      await Promise.all([
-        loadSummary(),
-        loadRecency(),
-        loadSegments('departamento')
-      ])
+      try {
+        const data = await getEpinCuts()
+        const items = data.items || []
+
+        setCuts(items)
+
+        if (items.length > 0) {
+          setSelectedBatchId(
+            String(items[0].batchId)
+          )
+        }
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setLoadingCuts(false)
+      }
     }
 
-    init()
+    loadCuts()
   }, [])
 
+
+  // =========================================
+  // CARGAR RESUMEN DEL CORTE
+  // =========================================
+
   useEffect(() => {
-    loadSegments(groupBy)
-  }, [groupBy])
+    if (!selectedBatchId) {
+      return
+    }
+
+    async function loadSummary() {
+      setLoadingSummary(true)
+      setError('')
+
+      try {
+        const data =
+          await getEpinAnalysisSummary(
+            selectedBatchId
+          )
+
+        setSummary(data)
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setLoadingSummary(false)
+      }
+    }
+
+    loadSummary()
+  }, [selectedBatchId])
+
+
+  // =========================================
+  // CARGAR MOVIMIENTOS DEL TAB
+  // =========================================
+
+  useEffect(() => {
+    if (!selectedBatchId) {
+      return
+    }
+
+    async function loadEvents() {
+      setLoadingEvents(true)
+      setError('')
+
+      try {
+        const data =
+          await getEpinEvents(
+            selectedBatchId,
+            activeEventType
+          )
+
+        setEventItems(
+          data.items || []
+        )
+
+        setEventTotal(
+          Number(data.total || 0)
+        )
+      } catch (err) {
+        setError(err.message)
+        setEventItems([])
+        setEventTotal(0)
+      } finally {
+        setLoadingEvents(false)
+      }
+    }
+
+    loadEvents()
+  }, [
+    selectedBatchId,
+    activeEventType
+  ])
+
+
+  // =========================================
+  // DESCARGAR EXCEL
+  // =========================================
+
+  async function handleDownload() {
+    if (!selectedBatchId) {
+      return
+    }
+
+    setDownloading(true)
+    setError('')
+
+    try {
+      await downloadEpinEvents(
+        selectedBatchId,
+        activeEventType
+      )
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setDownloading(false)
+    }
+  }
+
 
   return (
     <div className="container py-4">
+
+      {/* ENCABEZADO */}
+
       <div className="mb-4">
-        <h2 className="mb-1">Análisis EPIN</h2>
+        <h2 className="mb-1">
+          Análisis EPIN
+        </h2>
+
         <p className="text-muted mb-0">
-          Resumen del último corte y segmentación EPIN
+          Consulta histórica de movimientos EPIN por corte
         </p>
       </div>
 
+
+      {/* ERROR */}
+
       {error && (
-        <div className="alert alert-danger" role="alert">
+        <div
+          className="alert alert-danger"
+          role="alert"
+        >
           {error}
         </div>
       )}
 
+
+      {/* SELECTOR DE CORTE */}
+
+      <div className="card border-0 shadow-sm rounded-4 mb-4">
+        <div className="card-body">
+          <div className="row align-items-end g-3">
+
+            <div className="col-12 col-md-5 col-lg-4">
+              <label
+                htmlFor="epin-cut-select"
+                className="form-label fw-semibold"
+              >
+                Corte analizado
+              </label>
+
+              <select
+                id="epin-cut-select"
+                className="form-select"
+                value={selectedBatchId}
+                onChange={(event) =>
+                  setSelectedBatchId(
+                    event.target.value
+                  )
+                }
+                disabled={
+                  loadingCuts ||
+                  cuts.length === 0
+                }
+              >
+
+                {loadingCuts && (
+                  <option value="">
+                    Cargando cortes...
+                  </option>
+                )}
+
+                {!loadingCuts &&
+                  cuts.length === 0 && (
+                    <option value="">
+                      No hay cortes disponibles
+                    </option>
+                  )}
+
+                {cuts.map((cut) => (
+                  <option
+                    key={cut.batchId}
+                    value={cut.batchId}
+                  >
+                    {formatCutDate(
+                      cut.asOfDate
+                    )}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+
+            {summary && (
+              <div className="col-12 col-md-auto">
+                <div className="text-muted small">
+                  Comparado contra:{' '}
+
+                  {summary.previousBatchId
+                    ? 'corte anterior'
+                    : 'Corte base'}
+                </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+      </div>
+
+
+      {/* TARJETAS */}
+
       {loadingSummary ? (
         <div className="card border-0 shadow-sm rounded-4 mb-4">
           <div className="card-body">
-            <p className="mb-0">Cargando resumen EPIN...</p>
+            <p className="mb-0">
+              Cargando análisis EPIN...
+            </p>
           </div>
         </div>
       ) : (
-        <div className="mb-4">
-          <EpinSummaryCards summary={summary} />
-        </div>
+        <EpinSummaryCards
+          summary={summary}
+        />
       )}
 
 
-      <div className="card border-0 shadow-sm rounded-4 mb-4">
-        <div className="card-header bg-white border-0 pt-4 px-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-          <div>
-            <h5 className="mb-1">Segmentación EPIN</h5>
-            <p className="text-muted small mb-0">
-              Vista agregada del último corte por dimensión seleccionada
-            </p>
-          </div>
+      {/* MOVIMIENTOS */}
 
-          <div className="d-flex gap-2" style={{ minWidth: '320px' }}>
-            <select
-              className="form-select"
-              value={groupBy}
-              onChange={(e) => setGroupBy(e.target.value)}
-            >
-              <option value="departamento">Departamento</option>
-              <option value="distribuidor">Distribuidor</option>
-              <option value="categoria">Tipo PDV</option>
-            </select>
+      <div className="card border-0 shadow-sm rounded-4 mt-4">
+
+        <div className="card-header bg-white border-0 pt-4 px-4">
+
+          <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
+
+            <div>
+              <h5 className="mb-1">
+                Movimientos del corte
+              </h5>
+
+              <p className="text-muted small mb-0">
+                Vista previa de hasta 20 registros
+              </p>
+            </div>
+
 
             <button
               type="button"
-              className="btn btn-outline-primary"
-              onClick={handleDownloadSegments}
+              className="btn btn-outline-primary align-self-lg-start"
+              onClick={handleDownload}
+              disabled={
+                downloading ||
+                loadingEvents ||
+                eventTotal === 0
+              }
             >
-              Descargar
+              {downloading
+                ? 'Descargando...'
+                : 'Descargar Excel'}
             </button>
+
           </div>
+
+
+          {/* TABS */}
+
+          <div className="nav nav-tabs mt-4">
+
+            <button
+              type="button"
+              className={`nav-link ${
+                activeEventType === 'BLOQUEADO'
+                  ? 'active'
+                  : ''
+              }`}
+              onClick={() =>
+                setActiveEventType(
+                  'BLOQUEADO'
+                )
+              }
+            >
+              Bloqueados
+            </button>
+
+
+            <button
+              type="button"
+              className={`nav-link ${
+                activeEventType === 'REACTIVADO'
+                  ? 'active'
+                  : ''
+              }`}
+              onClick={() =>
+                setActiveEventType(
+                  'REACTIVADO'
+                )
+              }
+            >
+              Reactivados
+            </button>
+
+
+            <button
+              type="button"
+              className={`nav-link ${
+                activeEventType === 'NUEVO'
+                  ? 'active'
+                  : ''
+              }`}
+              onClick={() =>
+                setActiveEventType(
+                  'NUEVO'
+                )
+              }
+            >
+              Nuevos
+            </button>
+
+          </div>
+
         </div>
 
-        <div className="card-body">
-          <SegmentTable items={segments} loading={loadingSegments} />
+
+        {/* TABLA */}
+
+        <div className="card-body pt-3">
+
+          <div className="d-flex flex-column flex-sm-row justify-content-between gap-2 mb-3">
+
+            <div className="text-muted small">
+              Total encontrado:{' '}
+              <strong>
+                {eventTotal.toLocaleString()}
+              </strong>
+            </div>
+
+
+            {eventTotal > 20 && (
+              <div className="text-muted small">
+                Mostrando los primeros 20
+              </div>
+            )}
+
+          </div>
+
+
+          <EpinEventTable
+            items={eventItems}
+            loading={loadingEvents}
+          />
+
         </div>
+
       </div>
+
     </div>
   )
 }
