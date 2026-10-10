@@ -11,6 +11,9 @@ import AnalisisEpinPage from './pages/AnalisisEpinPage'
 import TendenciasPage from './pages/TendenciasPage'
 import UsuariosPage from './pages/UsuariosPage'
 
+const GESTIONES_ACTIVAS =
+  String(import.meta.env.VITE_GESTIONES_ENABLED || '').trim().toLowerCase() === 'true'
+
 function App() {
   const [authenticated, setAuthenticated] = useState(isAuthenticated())
   const [user, setUser] = useState(getUser())
@@ -81,7 +84,9 @@ function App() {
     const items = [{ key: 'chat', label: 'Chatbot' }]
 
     if (user.role === 'SUPERVISOR' || user.role === 'ADMIN') {
-      items.push({ key: 'gestiones', label: 'Gestiones' })
+      if (GESTIONES_ACTIVAS) {
+        items.push({ key: 'gestiones', label: 'Gestiones' })
+      }
       items.push({ key: 'analisis-epin', label: 'Análisis EPIN' })
       items.push({ key: 'tendencias', label: 'Tendencias' })
       items.push({ key: 'usuarios', label: 'Usuarios' })
@@ -97,7 +102,7 @@ function App() {
   const pageTitle = useMemo(() => {
     switch (activeView) {
       case 'gestiones':
-        return 'Gestiones'
+        return GESTIONES_ACTIVAS ? 'Gestiones' : 'Chatbot'
       case 'analisis-epin':
         return 'Análisis EPIN'
       case 'importaciones':
@@ -115,7 +120,7 @@ function App() {
   function renderView() {
     switch (activeView) {
       case 'gestiones':
-        return <GestionesPage />
+        return GESTIONES_ACTIVAS ? <GestionesPage /> : <ChatPage user={user} onLogout={handleLogout} embedded hideLogoutButton hideUserMeta />
       case 'analisis-epin':
         return <AnalisisEpinPage />
       case 'importaciones':
