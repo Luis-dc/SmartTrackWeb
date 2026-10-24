@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Download } from 'lucide-react'
+import PredictionRiskChart from '../components/analytics/PredictionRiskChart'
 
 import {
   getPredictionSummary,
@@ -87,60 +88,6 @@ function PrediccionPage() {
 
   const run =
     summaryData?.run || null
-
-
-  const riskPercentages =
-    useMemo(() => {
-      const total =
-        Number(summary.total || 0)
-
-      if (!total) {
-        return {
-          verde: 0,
-          amarillo: 0,
-          rojo: 0
-        }
-      }
-
-      return {
-        verde:
-          Number(summary.verde || 0) /
-          total *
-          100,
-
-        amarillo:
-          Number(summary.amarillo || 0) /
-          total *
-          100,
-
-        rojo:
-          Number(summary.rojo || 0) /
-          total *
-          100
-      }
-    }, [summary])
-
-
-  const donutStyle =
-    useMemo(() => {
-      const greenEnd =
-        riskPercentages.verde
-
-      const yellowEnd =
-        greenEnd +
-        riskPercentages.amarillo
-
-      return {
-        background: `
-          conic-gradient(
-            #22c55e 0% ${greenEnd}%,
-            #f59e0b ${greenEnd}% ${yellowEnd}%,
-            #ef4444 ${yellowEnd}% 100%
-          )
-        `
-      }
-    }, [riskPercentages])
-
 
   if (loading) {
     return (
@@ -303,14 +250,12 @@ function PrediccionPage() {
 
           <div className="prediction-chart-content">
 
-            <div
-              className="prediction-donut"
-              style={donutStyle}
-            >
-              <div className="prediction-donut-hole" />
-            </div>
-
-
+          <div className="prediction-chart-canvas">
+            <PredictionRiskChart
+              summary={summary}
+            />
+          </div>
+          
             <div className="prediction-legend">
 
               <div className="prediction-legend-item">
