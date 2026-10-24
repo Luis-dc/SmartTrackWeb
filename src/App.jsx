@@ -9,10 +9,14 @@ import MainLayout from './layouts/MainLayout'
 import { clearAuth, getUser, isAuthenticated } from './utils/auth'
 import AnalisisEpinPage from './pages/AnalisisEpinPage'
 import TendenciasPage from './pages/TendenciasPage'
+import PrediccionPage from './pages/PrediccionPage'
 import UsuariosPage from './pages/UsuariosPage'
 
 const GESTIONES_ACTIVAS =
   String(import.meta.env.VITE_GESTIONES_ENABLED || '').trim().toLowerCase() === 'true'
+
+const PREDICCION_ACTIVA = 
+  String(import.meta.env.VITE_PREDICTION_ENABLED || '').trim().toLowerCase() === 'true'
 
 function App() {
   const [authenticated, setAuthenticated] = useState(isAuthenticated())
@@ -89,6 +93,12 @@ function App() {
       }
       items.push({ key: 'analisis-epin', label: 'Análisis EPIN' })
       items.push({ key: 'tendencias', label: 'Tendencias' })
+      if (PREDICCION_ACTIVA) {
+        items.push({
+          key: 'prediccion',
+          label: 'Predicción'
+        })
+      }
       items.push({ key: 'usuarios', label: 'Usuarios' })
     }
 
@@ -109,6 +119,8 @@ function App() {
         return 'Importaciones'
       case 'tendencias':
         return 'Tendencias'
+      case 'prediccion':
+        return 'Predicción'
       case 'usuarios':
         return 'Usuarios'
       case 'chat':
@@ -127,6 +139,8 @@ function App() {
         return <ImportPage user={user} />
       case 'tendencias':
         return <TendenciasPage />
+      case 'prediccion':
+        return <PrediccionPage />
       case 'usuarios':
         return <UsuariosPage user={user} />
       case 'chat':

@@ -3,6 +3,7 @@ import {
   Folder,
   BarChart3,
   TrendingUp,
+  BrainCircuit,
   Users,
   UploadCloud,
   ChevronLeft,
@@ -14,6 +15,7 @@ const menuIcons = {
   gestiones: Folder,
   'analisis-epin': BarChart3,
   tendencias: TrendingUp,
+  prediccion: BrainCircuit,
   usuarios: Users,
   importaciones: UploadCloud
 }
